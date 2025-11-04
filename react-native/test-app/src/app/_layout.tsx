@@ -6,10 +6,10 @@ import { setupTrackPlayer } from '../services/audioService';
 
 export default function RootLayout() {
   useEffect(() => {
-    // Register the playback service first
+    // Register playback service
     TrackPlayer.registerPlaybackService(() => require('../services/playbackService'));
-    
-    // Then initialize TrackPlayer when app starts
+
+    // Initialize TrackPlayer
     setupTrackPlayer().catch((error) => {
       console.error('Failed to setup TrackPlayer:', error);
     });
@@ -22,7 +22,8 @@ export default function RootLayout() {
         name="(modals)" 
         options={{ 
           presentation: 'modal',
-          headerShown: false 
+          headerShown: false ,
+          animation: 'simple_push',
         }} 
       />
     </Stack>

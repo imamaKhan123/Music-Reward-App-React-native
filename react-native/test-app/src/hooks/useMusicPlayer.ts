@@ -1,5 +1,5 @@
 // useMusicPlayer hook - Integrates react-native-track-player with Zustand
-import { useCallback, useEffect, useState } from 'react';
+ import { useCallback, useEffect, useState } from 'react';
 import TrackPlayer, {
   State,
   usePlaybackState,
@@ -7,8 +7,10 @@ import TrackPlayer, {
   Event,
   useTrackPlayerEvents,
 } from 'react-native-track-player';
+import {  addTrack, pauseTrack, playTrack,resetPlayer,seekToPosition } from '../services/audioService';
+
+
 import { useMusicStore, selectCurrentTrack, selectIsPlaying } from '../stores/musicStore';
-import { useUserStore } from '../stores/userStore';
 import type { MusicChallenge, UseMusicPlayerReturn } from '../types';
 
 export const useMusicPlayer = (): UseMusicPlayerReturn => {
@@ -22,45 +24,35 @@ export const useMusicPlayer = (): UseMusicPlayerReturn => {
   
   // Zustand store selectors
   const currentTrack = useMusicStore(selectCurrentTrack);
-  const isPlaying = useMusicStore(selectIsPlaying);
   const setCurrentTrack = useMusicStore((state) => state.setCurrentTrack);
   const setIsPlaying = useMusicStore((state) => state.setIsPlaying);
+  const currentPosition = useMusicStore((state) => state.currentPosition);
   const setCurrentPosition = useMusicStore((state) => state.setCurrentPosition);
-  const updateProgress = useMusicStore((state) => state.updateProgress);
-  const markChallengeComplete = useMusicStore((state) => state.markChallengeComplete);
-  const addPoints = useUserStore((state) => state.addPoints);
-  const completeChallenge = useUserStore((state) => state.completeChallenge);
-
-  // Track playback state changes
   useEffect(() => {
-    // Some versions of usePlaybackState may return an object, so extract value if needed
-    let stateValue: any = playbackState;
-    if (typeof playbackState === 'object' && playbackState !== null && 'state' in playbackState) {
-      stateValue = playbackState.state;
+    // unwrap playback state if it’s an object
+    const stateValue =
+      typeof playbackState === 'object' && playbackState !== null && 'state' in playbackState
+        ? playbackState.state
+        : playbackState;
+  
+    const nextIsPlaying = stateValue === State.Playing;
+  
+    // Only update Zustand if value really changed
+    const storeIsPlaying = useMusicStore.getState().isPlaying;
+    if (storeIsPlaying !== nextIsPlaying) {
+      setIsPlaying(nextIsPlaying);
     }
-    const isCurrentlyPlaying = stateValue === State.Playing;
-    if (isCurrentlyPlaying !== isPlaying) {
-      setIsPlaying(isCurrentlyPlaying);
-    }
-  }, [playbackState, isPlaying, setIsPlaying]);
+  }, [playbackState, setIsPlaying]);
+  
 
-  // Update position and calculate progress/points
+  // Update position
   useEffect(() => {
-    if (currentTrack && progress.position > 0) {
-      setCurrentPosition(progress.position);
-      
-      // Calculate progress percentage
-      const progressPercentage = (progress.position / progress.duration) * 100;
-      updateProgress(currentTrack.id, progressPercentage);
-      
-      // Check if track is completed (90% threshold to account for small timing issues)
-      if (progressPercentage >= 90 && !currentTrack.completed) {
-        markChallengeComplete(currentTrack.id);
-        completeChallenge(currentTrack.id);
-        addPoints(currentTrack.points);
-      }
-    }
-  }, [progress.position, progress.duration, currentTrack, setCurrentPosition, updateProgress, markChallengeComplete, completeChallenge, addPoints]);
+    if (currentTrack) setCurrentPosition(progress.position);
+  }, [progress.position, currentTrack, setCurrentPosition]);
+
+  useTrackPlayerEvents([Event.PlaybackError], (event) => {
+    if (event.type === Event.PlaybackError) setError(`Playback error: ${event.message}`);
+  });
 
   // Handle track player events
   useTrackPlayerEvents([Event.PlaybackError], (event) => {
@@ -70,24 +62,28 @@ export const useMusicPlayer = (): UseMusicPlayerReturn => {
     }
   });
 
+
+
   const play = useCallback(async (track: MusicChallenge) => {
     try {
       setLoading(true);
       setError(null);
-      
       // Reset and add new track
-      await TrackPlayer.reset();
-      await TrackPlayer.add({
+      resetPlayer();
+      addTrack({
         id: track.id,
         url: track.audioUrl,
         title: track.title,
         artist: track.artist,
         duration: track.duration,
       });
-      
+
+        
       // Start playback
-      await TrackPlayer.play();
+      playTrack();
       setCurrentTrack(track);
+      setIsPlaying(true);
+
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Playback failed';
       setError(errorMessage);
@@ -97,9 +93,14 @@ export const useMusicPlayer = (): UseMusicPlayerReturn => {
     }
   }, [setCurrentTrack]);
 
+  
   const pause = useCallback(async () => {
     try {
-      await TrackPlayer.pause();
+      const position = await TrackPlayer.getPosition(); // get current playback position
+      setCurrentPosition(position); // save to Zustand
+      pauseTrack();// pause playback
+      setIsPlaying(false); // update state
+      //console.log("Paused at position:", position);
     } catch (err) {
       console.error('Pause error:', err);
     }
@@ -107,7 +108,7 @@ export const useMusicPlayer = (): UseMusicPlayerReturn => {
 
   const seekTo = useCallback(async (seconds: number) => {
     try {
-      await TrackPlayer.seekTo(seconds);
+      seekToPosition(seconds);
     } catch (err) {
       console.error('Seek error:', err);
     }
@@ -115,11 +116,18 @@ export const useMusicPlayer = (): UseMusicPlayerReturn => {
 
   const resume = useCallback(async () => {
     try {
-      await TrackPlayer.play();
+      if (!currentTrack) return;
+
+       console.log("resumed"+ currentPosition);
+        seekToPosition(currentPosition);
+        playTrack();
+        setIsPlaying(true);
+  
     } catch (err) {
       console.error('Resume error:', err);
     }
-  }, []);
+  }, [currentTrack, currentPosition,setIsPlaying]);
+  
 
   // Extract value for isPlaying return as well
   let stateValue: any = playbackState;
@@ -137,5 +145,6 @@ export const useMusicPlayer = (): UseMusicPlayerReturn => {
     resume,
     loading,
     error,
+    
   };
-};
+}; 

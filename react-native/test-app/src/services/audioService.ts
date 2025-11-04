@@ -4,48 +4,53 @@ import TrackPlayer, { Capability, AppKilledPlaybackBehavior } from 'react-native
 // TrackPlayer service setup - call this in your App.tsx or _layout.tsx
 export const setupTrackPlayer = async (): Promise<void> => {
   try {
-    // Check if player is already initialized
-    const isSetup = await TrackPlayer.isServiceRunning();
-    if (isSetup) {
+    const state = await TrackPlayer.getState().catch(() => null);
+
+    // Check if player is not initialized
+   
+    if (state === null) {
+  // Setup the player with proper configuration
+  await TrackPlayer.setupPlayer({
+    waitForBuffer: true,
+    maxCacheSize: 1024 * 10, // 10MB
+  });
+
+  // Configure capabilities
+  await TrackPlayer.updateOptions({
+    //stopWithApp: true,
+    // Configure which control center / notification controls are shown
+    capabilities: [
+      Capability.Play,
+      Capability.Pause,
+      Capability.SkipToNext,
+      Capability.SkipToPrevious,
+      Capability.SeekTo,
+      Capability.Stop,
+    ],
+
+    // Capabilities that will show up when the notification is in the compact form on Android
+    compactCapabilities: [
+      Capability.Play,
+      Capability.Pause,
+    ],
+
+    // Configure behavior when app is killed
+    android: {
+      appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification,
+    }
+    ,
+    // Configure notification
+    notificationCapabilities: [
+      Capability.Play,
+      Capability.Pause,
+    ],
+  });
+
+  console.log('TrackPlayer setup complete');
+    }else{
+      console.log('ℹ️ TrackPlayer already initialized');
       return;
     }
-
-    // Setup the player with proper configuration
-    await TrackPlayer.setupPlayer({
-      waitForBuffer: true,
-      maxCacheSize: 1024 * 10, // 10MB
-    });
-
-    // Configure capabilities
-    await TrackPlayer.updateOptions({
-      // Configure which control center / notification controls are shown
-      capabilities: [
-        Capability.Play,
-        Capability.Pause,
-        Capability.SkipToNext,
-        Capability.SkipToPrevious,
-        Capability.SeekTo,
-      ],
-
-      // Capabilities that will show up when the notification is in the compact form on Android
-      compactCapabilities: [
-        Capability.Play,
-        Capability.Pause,
-      ],
-
-      // Configure behavior when app is killed
-      android: {
-        appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification,
-      },
-
-      // Configure notification
-      notificationCapabilities: [
-        Capability.Play,
-        Capability.Pause,
-      ],
-    });
-
-    console.log('TrackPlayer setup complete');
   } catch (error) {
     console.error('TrackPlayer setup error:', error);
     throw error;

@@ -1,19 +1,36 @@
 // Profile screen - User progress and stats
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useColorScheme, Alert } from 'react-native';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { useMusicStore, selectChallenges } from '../../stores/musicStore';
 import { useUserStore, selectTotalPoints, selectCompletedChallenges } from '../../stores/userStore';
 import { THEME } from '../../constants/theme';
+import { useChallenges } from '../../hooks/useChallenges';
+import AchievementsCard from '../../components/ui/AchievementsCard';
+import ChallengeProgressCard from '../../components/ui/ChallengeProgressCard';
+import { GlassButton } from '../../components/ui/GlassButton';
 
 export default function ProfileScreen() {
   const challenges = useMusicStore(selectChallenges);
   const totalPoints = useUserStore(selectTotalPoints);
   const completedChallenges = useUserStore(selectCompletedChallenges);
-
+  const { resetChallenges } = useChallenges();
   const totalChallenges = challenges.length;
   const completionRate = totalChallenges > 0 ? (completedChallenges.length / totalChallenges) * 100 : 0;
-
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const styles = getStyles(theme);
+  const handleReset=()=>{
+    
+      Alert.alert(
+        'Reset Challenges',
+        'Are you sure you want to reset all challenges?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Yes', onPress: () => resetChallenges() },
+        ]
+      );
+  };
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.header}>Your Progress</Text>
@@ -35,89 +52,45 @@ export default function ProfileScreen() {
           </View>
         </View>
       </GlassCard>
+   
 
       {/* Challenge Progress */}
-      <GlassCard style={styles.progressCard}>
-        <Text style={styles.sectionTitle}>Challenge Progress</Text>
-        {challenges.map((challenge) => {
-          const isCompleted = completedChallenges.includes(challenge.id);
-          return (
-            <View key={challenge.id} style={styles.challengeItem}>
-              <View style={styles.challengeHeader}>
-                <Text style={styles.challengeTitle}>{challenge.title}</Text>
-                <Text style={[
-                  styles.challengeStatus,
-                  { color: isCompleted ? THEME.colors.secondary : THEME.colors.text.secondary }
-                ]}>
-                  {isCompleted ? '✅' : '⏳'}
-                </Text>
-              </View>
-              <View style={styles.progressBar}>
-                <View 
-                  style={[
-                    styles.progressFill,
-                    { width: `${challenge.progress}%` }
-                  ]} 
-                />
-              </View>
-              <Text style={styles.progressText}>
-                {Math.round(challenge.progress)}% • {challenge.points} points
-              </Text>
-            </View>
-          );
-        })}
-      </GlassCard>
+            
+     <ChallengeProgressCard 
+     completedChallenge={completedChallenges}     />
 
       {/* Achievements */}
-      <GlassCard style={styles.achievementsCard}>
-        <Text style={styles.sectionTitle}>Achievements</Text>
-        
-        {totalPoints >= 100 && (
-          <View style={styles.achievement}>
-            <Text style={styles.achievementIcon}>🏆</Text>
-            <Text style={styles.achievementText}>First 100 Points!</Text>
-          </View>
-        )}
-        
-        {completedChallenges.length >= 1 && (
-          <View style={styles.achievement}>
-            <Text style={styles.achievementIcon}>🎵</Text>
-            <Text style={styles.achievementText}>Music Lover</Text>
-          </View>
-        )}
-        
-        {completionRate >= 100 && (
-          <View style={styles.achievement}>
-            <Text style={styles.achievementIcon}>🌟</Text>
-            <Text style={styles.achievementText}>Perfect Score!</Text>
-          </View>
-        )}
-
-        {totalPoints === 0 && completedChallenges.length === 0 && (
-          <Text style={styles.noAchievements}>
-            Complete challenges to unlock achievements!
-          </Text>
-        )}
-      </GlassCard>
+      <AchievementsCard 
+       totalPoints={totalPoints}
+       completedChallenges={completedChallenges}
+       completionRate={completionRate}
+        />
+      <GlassButton
+        title="Reset Challenges"
+        variant="secondary"
+        onPress={handleReset}
+      />
     </ScrollView>
+    
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: THEME.colors.background,
-    paddingHorizontal: THEME.spacing.md,
+    backgroundColor: theme.colors.background,
+    paddingHorizontal: theme.spacing.md,
   },
   header: {
-    fontSize: THEME.fonts.sizes.xxl,
+    fontSize: theme.fonts.sizes.xxl,
     fontWeight: 'bold',
-    color: THEME.colors.text.primary,
-    marginVertical: THEME.spacing.lg,
+    color: theme.colors.text.primary,
+    marginVertical: theme.spacing.lg,
     textAlign: 'center',
   },
   statsCard: {
-    marginBottom: THEME.spacing.md,
+    marginBottom: theme.spacing.md,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -127,76 +100,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    fontSize: THEME.fonts.sizes.xl,
+    fontSize: theme.fonts.sizes.xl,
     fontWeight: 'bold',
-    color: THEME.colors.accent,
-    marginBottom: THEME.spacing.xs,
+    color: theme.colors.accent,
+    marginBottom: theme.spacing.xs,
   },
   statLabel: {
-    fontSize: THEME.fonts.sizes.sm,
-    color: THEME.colors.text.secondary,
-  },
-  progressCard: {
-    marginBottom: THEME.spacing.md,
-  },
-  sectionTitle: {
-    fontSize: THEME.fonts.sizes.lg,
-    fontWeight: 'bold',
-    color: THEME.colors.text.primary,
-    marginBottom: THEME.spacing.md,
-  },
-  challengeItem: {
-    marginBottom: THEME.spacing.md,
-  },
-  challengeHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: THEME.spacing.xs,
-  },
-  challengeTitle: {
-    fontSize: THEME.fonts.sizes.md,
-    color: THEME.colors.text.primary,
-  },
-  challengeStatus: {
-    fontSize: THEME.fonts.sizes.lg,
-  },
-  progressBar: {
-    height: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 3,
-    overflow: 'hidden',
-    marginBottom: THEME.spacing.xs,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: THEME.colors.accent,
-    borderRadius: 3,
-  },
-  progressText: {
-    fontSize: THEME.fonts.sizes.sm,
-    color: THEME.colors.text.secondary,
-  },
-  achievementsCard: {
-    marginBottom: THEME.spacing.xl,
-  },
-  achievement: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: THEME.spacing.sm,
-  },
-  achievementIcon: {
-    fontSize: THEME.fonts.sizes.xl,
-    marginRight: THEME.spacing.md,
-  },
-  achievementText: {
-    fontSize: THEME.fonts.sizes.md,
-    color: THEME.colors.text.primary,
-  },
-  noAchievements: {
-    fontSize: THEME.fonts.sizes.sm,
-    color: THEME.colors.text.tertiary,
-    textAlign: 'center',
-    fontStyle: 'italic',
+    fontSize: theme.fonts.sizes.sm,
+    color: theme.colors.text.unique,
   },
 });

@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MusicChallenge } from '../types';
-import { SAMPLE_CHALLENGES } from '../constants/theme';
+import { SAMPLE_CHALLENGES } from '../constants/sampleChallenges';
 
 interface MusicStore {
   // State
@@ -11,6 +11,7 @@ interface MusicStore {
   currentTrack: MusicChallenge | null;
   isPlaying: boolean;
   currentPosition: number;
+  selectedChallenge: MusicChallenge | null; 
   
   // Actions
   loadChallenges: () => void;
@@ -19,6 +20,7 @@ interface MusicStore {
   markChallengeComplete: (challengeId: string) => void;
   setIsPlaying: (playing: boolean) => void;
   setCurrentPosition: (position: number) => void;
+  setSelectedChallenge: (challenge: MusicChallenge | null) => void;
 }
 
 export const useMusicStore = create<MusicStore>()(
@@ -29,14 +31,20 @@ export const useMusicStore = create<MusicStore>()(
       currentTrack: null,
       isPlaying: false,
       currentPosition: 0,
+      selectedChallenge: null,
 
       // Actions
+
       loadChallenges: () => {
         set({ challenges: SAMPLE_CHALLENGES });
       },
 
       setCurrentTrack: (track: MusicChallenge) => {
         set({ currentTrack: track });
+      },
+
+      setSelectedChallenge: (challenge: MusicChallenge | null) => {
+        set({ selectedChallenge: challenge });
       },
 
       updateProgress: (challengeId: string, progress: number) => {
@@ -79,7 +87,8 @@ export const useMusicStore = create<MusicStore>()(
       partialize: (state) => ({
         challenges: state.challenges,
       }),
-    }
+
+    },
   )
 );
 

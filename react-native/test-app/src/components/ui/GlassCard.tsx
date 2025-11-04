@@ -7,7 +7,8 @@ import {
   ActivityIndicator,
   ViewStyle, 
   TextStyle,
-  StyleSheet 
+  StyleSheet, 
+  useColorScheme
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -24,103 +25,56 @@ interface GlassCardProps {
 
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
-  blurIntensity = THEME.glass.blurIntensity,
-  borderRadius = THEME.borderRadius.md,
-  gradientColors = THEME.glass.gradientColors.card,
+  blurIntensity ,
+  borderRadius ,
+  gradientColors ,
   style,
 }) => {
-    return (
-      <View style={StyleSheet.flatten([{ borderRadius, overflow: 'hidden' }, style])}>
-        <BlurView 
-          intensity={blurIntensity} 
-          style={StyleSheet.absoluteFillObject}
-          tint="dark"
-        />
-        
-        <LinearGradient
-          colors={gradientColors as [string, string]}
-          style={StyleSheet.absoluteFillObject}
-        />
-        
-        <View 
-          style={{
-            ...StyleSheet.absoluteFillObject,
-            borderRadius,
-            borderWidth: 1,
-            borderColor: THEME.colors.border,
-          }}
-        />
-        
-        <View style={styles.contentContainer}>
-          {children}
-        </View>
-      </View>
-    );
-};
+  const colorScheme = useColorScheme();
+const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+const finalBlurIntensity = blurIntensity ?? theme.glass.blurIntensity;
+const finalBorderRadius = borderRadius ?? theme.borderRadius.md;
+const finalGradientColors = gradientColors ?? theme.glass.gradientColors.card;
 
-// Glass Button Component
-interface GlassButtonProps {
-  title: string;
-  onPress: () => void;
-  loading?: boolean;
-  disabled?: boolean;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
-  variant?: 'primary' | 'secondary';
-}
-
-export const GlassButton: React.FC<GlassButtonProps> = ({
-  title,
-  onPress,
-  loading = false,
-  disabled = false,
-  style,
-  textStyle,
-  variant = 'primary',
-}) => {
-  const gradientColors = variant === 'primary' 
-    ? THEME.glass.gradientColors.primary
-    : THEME.glass.gradientColors.secondary;
+const styles = getStyles(theme);
 
   return (
-    <GlassCard
-      gradientColors={gradientColors}
-      style={StyleSheet.flatten([styles.button, style])}
-    >
-      <TouchableOpacity
-        onPress={onPress}
-        disabled={disabled || loading}
-        style={styles.buttonContent}
-        activeOpacity={0.7}
-      >
-        {loading ? (
-          <ActivityIndicator color={THEME.colors.text.primary} size="small" />
-        ) : (
-          <Text style={[styles.buttonText, textStyle]}>{title}</Text>
-        )}
-      </TouchableOpacity>
-    </GlassCard>
+    <View style={StyleSheet.flatten([{ borderRadius: finalBorderRadius, overflow: 'hidden' }, style])}>
+      <BlurView 
+        intensity={finalBlurIntensity} 
+        style={StyleSheet.absoluteFillObject}
+        tint={colorScheme} // "light" | "dark"
+      />
+      
+      <LinearGradient
+        colors={finalGradientColors as [string, string]}
+        style={StyleSheet.absoluteFillObject}
+      />
+      
+      <View 
+        style={{
+          ...StyleSheet.absoluteFillObject,
+          borderRadius: finalBorderRadius,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+        }}
+      />
+      
+      <View style={styles.contentContainer}>
+        {children}
+      </View>
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
+
+
+
+
+const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
+  StyleSheet.create({
   contentContainer: {
-    padding: THEME.spacing.md,
+    padding: theme.spacing.md,
   },
-  button: {
-    height: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonContent: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: THEME.colors.text.primary,
-    fontSize: THEME.fonts.sizes.md,
-    fontWeight: '600',
-  },
+
 });

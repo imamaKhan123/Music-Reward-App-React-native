@@ -1,6 +1,7 @@
 // Playback service for react-native-track-player
 // This file handles background playback events
 import TrackPlayer, { Event } from 'react-native-track-player';
+import { useMusicStore } from '../stores/musicStore';
 
 export default async function playbackService() {
   // This service needs to be registered in order for the TrackPlayer to work
@@ -26,10 +27,21 @@ export default async function playbackService() {
     TrackPlayer.seekTo(event.position);
   });
 
-  // Handle playback queue ended
-  TrackPlayer.addEventListener(Event.PlaybackQueueEnded, (event) => {
-    console.log('Playback queue ended:', event);
+  TrackPlayer.addEventListener(Event.PlaybackQueueEnded, async (event) => {
+    const trackIndex = event.track; // index of the finished track
+    const queue = await TrackPlayer.getQueue(); // get full queue
+  
+    if (trackIndex + 1 < queue.length) {
+      // Next track exists
+      await TrackPlayer.skip(trackIndex + 1);
+      await TrackPlayer.play();
+      console.log(`▶️ Now playing: ${queue[trackIndex + 1].title}`);
+    } else {
+      console.log("🏁 End of queue reached");
+    }
   });
+  
+  
 
   // Handle playback errors
   TrackPlayer.addEventListener(Event.PlaybackError, (event) => {

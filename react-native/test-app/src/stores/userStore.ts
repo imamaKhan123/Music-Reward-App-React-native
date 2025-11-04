@@ -10,6 +10,7 @@ interface UserStore {
   
   // Actions
   addPoints: (points: number) => void;
+  setPoints: (points: number) => void;     
   completeChallenge: (challengeId: string) => void;
   resetProgress: () => void;
 }
@@ -25,6 +26,11 @@ export const useUserStore = create<UserStore>()(
       addPoints: (points: number) => {
         set((state) => ({
           totalPoints: state.totalPoints + points,
+        }));
+      },
+      setPoints: (points: number) => {
+        set(() => ({
+          totalPoints: Math.max(0, points), // ensures points never go negative
         }));
       },
 

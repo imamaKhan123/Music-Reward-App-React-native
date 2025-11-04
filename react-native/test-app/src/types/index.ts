@@ -32,6 +32,7 @@ export interface UseMusicPlayerReturn {
   seekTo: (seconds: number) => void;
   loading: boolean;
   error: string | null;
+
 }
 
 export interface UsePointsCounterReturn {
@@ -51,4 +52,10 @@ export interface UseChallengesReturn {
   error: string | null;
   refreshChallenges: () => Promise<void>;
   completeChallenge: (challengeId: string) => Promise<void>;
+}
+export interface SingleChallengeCardProps {
+  challenges: MusicChallenge[];
+  currentTrack: MusicChallenge | null;
+  isPlaying: boolean;
+  onPlay: (challenge: MusicChallenge) => void;
 }
