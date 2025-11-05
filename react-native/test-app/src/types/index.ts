@@ -43,6 +43,7 @@ export interface UsePointsCounterReturn {
   startCounting: (config: PointsCounterConfig) => void;
   stopCounting: () => void;
   resetProgress: () => void;
+  resetPoints: () => void;
 }
 
 export interface UseChallengesReturn {

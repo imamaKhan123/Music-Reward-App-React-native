@@ -1,0 +1,79 @@
+.
+├── Demo
+│   ├── video1.webm
+│   └── Video2.webm
+├── EVALUATION.md
+├── folder-structure.txt
+├── README.md
+├── test-app
+│   ├── android
+│   ├── app.json
+│   ├── ARCHITECTURE.md
+│   ├── assets
+│   │   ├── adaptive-icon.png
+│   │   ├── audio
+│   │   │   └── README.md
+│   │   ├── icon.png
+│   │   ├── images
+│   │   │   ├── 1.jpg
+│   │   │   └── image.ts
+│   │   ├── README.md
+│   │   └── splash.png
+│   ├── babel.config.js
+│   ├── expo-env.d.ts
+│   ├── index.js
+│   ├── ios
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── src
+│   │   ├── app
+│   │   │   ├── _layout.tsx
+│   │   │   ├── (modals)
+│   │   │   │   ├── _layout.tsx
+│   │   │   │   ├── challengeDetail.tsx
+│   │   │   │   └── player.tsx
+│   │   │   └── (tabs)
+│   │   │       ├── _layout.tsx
+│   │   │       ├── index.tsx
+│   │   │       └── profile.tsx
+│   │   ├── components
+│   │   │   ├── challenge
+│   │   │   │   ├── ChallengeCard.tsx
+│   │   │   │   ├── ChallengeCardModern.tsx
+│   │   │   │   └── MusicBars.tsx
+│   │   │   └── ui
+│   │   │       ├── AchievementsCard.tsx
+│   │   │       ├── ChallengeProgressCard.tsx
+│   │   │       ├── GlassButton.tsx
+│   │   │       ├── GlassCard.tsx
+│   │   │       ├── PointsCard.tsx
+│   │   │       ├── SingleChallengeCard.tsx
+│   │   │       └── ToastContainer.tsx
+│   │   ├── constants
+│   │   │   ├── sampleChallenges.ts
+│   │   │   └── theme.ts
+│   │   ├── hooks
+│   │   │   ├── useChallenges.ts
+│   │   │   ├── useMusicPlayer.ts
+│   │   │   ├── usePointsCounter.ts
+│   │   │   └── useToast.ts
+│   │   ├── misc
+│   │   │   ├── finishChallengeService.ts
+│   │   │   └── haptics.ts
+│   │   ├── README.md
+│   │   ├── services
+│   │   │   ├── audioService.ts
+│   │   │   └── playbackService.ts
+│   │   ├── stores
+│   │   │   ├── miscStore.ts
+│   │   │   ├── musicStore.ts
+│   │   │   ├── themeStore.ts
+│   │   │   ├── toastStore.ts
+│   │   │   └── userStore.ts
+│   │   └── types
+│   │       └── index.ts
+│   └── tsconfig.json
+└── test-app.zip
+
+162 directories, 184 files

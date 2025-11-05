@@ -6,11 +6,13 @@ import { THEME } from '../../constants/theme';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useThemeStore } from '../../stores/themeStore';
 
 export default function ChallengeDetail() {
     const selectedChallenge = useMusicStore(state => state.selectedChallenge);
-    const colorScheme = useColorScheme();
-    const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+    const mode = useThemeStore((s) => s.mode);
+    const theme = mode === 'dark' ? THEME.dark : THEME.light;
+  
     const styles = getStyles(theme);
     const getDifficultyColor = (difficulty: string) => {
       switch (difficulty) {
@@ -84,7 +86,7 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
   description: { fontSize: theme.fonts.sizes.md, color: theme.colors.text.unique,textAlign:"center", marginBottom: theme.spacing.md },
   points: { fontSize: theme.fonts.sizes.lg, color: theme.colors.accent, marginBottom: theme.spacing.sm },
   progress: { fontSize: theme.fonts.sizes.md, color: theme.colors.text.primary, marginBottom: theme.spacing.sm },
-  status: { fontSize: theme.fonts.sizes.md, color: theme.colors.primary, marginBottom: theme.spacing.sm },
+  status: { fontSize: theme.fonts.sizes.md, color: theme.colors.text.primary, marginBottom: theme.spacing.sm },
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',

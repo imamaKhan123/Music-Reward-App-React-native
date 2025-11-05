@@ -2,18 +2,13 @@
 import React from 'react';
 import { 
   View, 
-  Text,
-  TouchableOpacity,
-  ActivityIndicator,
   ViewStyle, 
-  TextStyle,
   StyleSheet, 
   useColorScheme
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { THEME } from '../../constants/theme';
-
 // Glass Card Component
 interface GlassCardProps {
   children: React.ReactNode;

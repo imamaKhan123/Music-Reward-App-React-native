@@ -7,20 +7,20 @@ import {
   StyleSheet, 
   TouchableOpacity,
   Alert,
-  useColorScheme
+  useWindowDimensions
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { PointsCounter } from '../../components/ui/PointsCard';
 import { useMusicPlayer } from '../../hooks/useMusicPlayer';
-
 import { THEME } from '../../constants/theme';
-import { useChallenges } from '../../hooks/useChallenges';
-import { useMusicStore } from '../../stores/musicStore';
-import { usePointsCounter } from '../../hooks/usePointsCounter';
-import { useUserStore } from '../../stores/userStore';
 import MusicBars from "../../components/challenge/MusicBars";
 import { Ionicons } from '@expo/vector-icons';
 import { GlassButton } from '../../components/ui/GlassButton';
+import { useThemeStore } from '../../stores/themeStore';
+import ConfettiCannon from 'react-native-confetti-cannon';
+import { haptics } from '../../misc/haptics';
+import { ScrollView } from 'react-native-gesture-handler';
 export default function PlayerModal() {
   const { 
     currentTrack, 
@@ -35,13 +35,12 @@ export default function PlayerModal() {
     error ,
     
   } = useMusicPlayer();
-  const { setProgress } = useChallenges();
-  const {  } = usePointsCounter();
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  
+  const mode = useThemeStore((s) => s.mode);
+  const theme = mode === 'dark' ? THEME.dark : THEME.light;
   const styles = getStyles(theme);
-  const addPoints = useUserStore((state) => state.addPoints); 
-  const challenges = useMusicStore.getState().challenges;
+  const confettiRef = useRef<any>(null);
+
   const formatTime = useCallback((seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
@@ -53,22 +52,24 @@ export default function PlayerModal() {
     return (currentPosition / duration) * 100;
   }, [currentPosition, duration]);
   
-  const handleSeek = useCallback((percentage: number) => {
+  const handleSeek = (percentage: number) => {
     if (duration) {
       const newPosition = (percentage / 100) * duration;
       seekTo(newPosition);
-      // const userStore = useUserStore.getState();
-      // userStore.addPoints(-8);
     }
-  }, [duration, seekTo]);
-  
-  const handlePlayPause = useCallback(async () => {
+  };
+  const handleCelebrate = () => {
+    confettiRef.current.start(); // manually trigger the confetti
+    try { haptics.heavy(); } catch {}
+  };
+
+  const handlePlayPause = async () => {
     try {
       if (!currentTrack) return;
       if (isPlaying) {
         pause();
       } else {
-        if (currentTrack && currentPosition > 1) {
+        if (currentTrack && currentPosition > 0) {
           resume();
         } else {
           play(currentTrack);
@@ -77,11 +78,11 @@ export default function PlayerModal() {
     } catch (err) {
       console.error("Playback error:", err);
     }
-  }, [currentTrack, currentPosition, isPlaying, pause, resume, play]);
-  
-  // if (error) {
-  //   Alert.alert('Playback Error', error);
-  // }
+  };
+
+  if (error) {
+    Alert.alert('Playback Error Please check your Internet  Connection or try again later', error);
+  }
 
   if (!currentTrack) {
     return (
@@ -98,158 +99,129 @@ export default function PlayerModal() {
       </SafeAreaView>
     );
   }
-
-
-
-const lastWrittenProgressRef = useRef<Record<string, number>>({}); 
- // --- Track progress synchronization ---
-useEffect(() => {
-  if (!currentTrack || !duration || duration === 0) return;
-
-  const progressPercent = Math.round((currentPosition / duration) * 100);
-  if (!Number.isFinite(progressPercent)) return;
-
-  const challengeId = currentTrack.id;
-  const storedChallenge = challenges.find(c => c.id === challengeId);
-  const storedProgress = storedChallenge ? Math.round(storedChallenge.progress) : 0;
-
-  const threshold = 3;
-  const lastWritten = lastWrittenProgressRef.current[challengeId] ?? storedProgress;
-
-  // only update if change >= threshold
-  if (Math.abs(progressPercent - lastWritten) < threshold) return;
-
-  lastWrittenProgressRef.current[challengeId] = progressPercent;
-  setProgress(challengeId, progressPercent);
-}, [currentPosition, duration, currentTrack, setProgress]);
-
-// --- Handle point calculation ---
-useEffect(() => {
-  if (!isPlaying || !currentTrack || !duration || duration === 0) return;
-
-  const progressPercent = Math.round((currentPosition / duration) * 100);
-  const totalPoints = currentTrack.points;
-  const challengeId = currentTrack.id;
-
-  const storedChallenge = challenges.find(c => c.id === challengeId);
-  const storedProgress = storedChallenge ? Math.round(storedChallenge.progress) : 0;
-
-  // Give points only when progress increases
-  if (progressPercent > storedProgress) {
-    const earnedPoints = Math.round((totalPoints * progressPercent) / 100);
-    const previouslyEarned = Math.round((totalPoints * storedProgress) / 100);
-    const delta = earnedPoints - previouslyEarned;
-
-    if (delta > 3) {
-      console.log(delta)
-      addPoints(delta);
-    }
-  }
-}, [currentPosition, duration, currentTrack, isPlaying]);
-
-
 return (
-    <SafeAreaView style={styles.container}>
-       {/* Go Back Button */}
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => router.back()}
-      >
-    <Text style={styles.backButtonText}>← Back</Text>
-  </TouchableOpacity>
+ <SafeAreaView style={styles.container}>
+  <ScrollView >
+    {/* Go Back Button */}
+    <TouchableOpacity
+      style={styles.backButton}
+       onPress={() => router.back()}
+     >   
+     <Text style={styles.backButtonText}>← Back</Text>
+     </TouchableOpacity>
       <View style={styles.content}>
-        {/* Track Info */}
-        <GlassCard style={styles.trackInfoCard}>
-          <Text style={styles.trackTitle}>{currentTrack.title}</Text>
-          <Text style={styles.trackArtist}>{currentTrack.artist}</Text>
-          <View style={styles.trackDetails}>
-          <Text style={styles.trackDescription}>{currentTrack.description}</Text>
-          <View style={styles.pointsContainer}>
-            <Text style={styles.pointsValue}>{currentTrack.points}</Text>
-          </View>
-          </View>
-        </GlassCard>
-        {/* Progress Section */}
-        <GlassCard style={styles.progressCard}>
-          <Text style={styles.progressLabel}>Listening Progress</Text>
-          
-          <MusicBars isPlaying={isPlaying} /> 
-          {/* Progress Bar */}
-          <TouchableOpacity 
-            style={styles.progressTrack}
-            onPress={(event) => {
-              const { locationX, width } = event.nativeEvent as any;
-              const percentage = (locationX / width) * 100;
-              handleSeek(percentage);
-            }}
-          >
-            <View style={styles.progressBackground}>
-              <View 
-                style={[
-                  styles.progressFill,
-                  { width: `${getProgress()}%` }
-                ]} 
-              />
-            </View>
-          </TouchableOpacity>
+              {/* Track Info */}
+              <GlassCard style={styles.trackInfoCard}>
+                <Text style={styles.trackTitle}>{currentTrack.title}</Text>
+                <Text style={styles.trackArtist}>{currentTrack.artist}</Text>
+                  <View style={styles.trackDetails}>
+                    <Text style={styles.trackDescription}>{currentTrack.description}</Text>
+                    <View style={styles.pointsContainer}>
+                      <PointsCounter />
+                    </View>
+                  </View>
+              </GlassCard>
+              {/* Progress Section */}
+           <GlassCard style={styles.progressCard}>
+                <Text style={styles.progressLabel}>Listening Progress</Text>
+                
+                <MusicBars isPlaying={isPlaying} /> 
+                {/* Progress Bar */}
+                <TouchableOpacity 
+                  style={styles.progressTrack}
+                  onPress={(event) => {
+                    const { locationX, width } = event.nativeEvent as any;
+                    const percentage = (locationX / width) * 100;
+                    handleSeek(percentage);
+                  }}
+                >
+                  <View style={styles.progressBackground}>
+                    <View 
+                      style={[
+                        styles.progressFill,
+                        { width: `${getProgress()}%` }
+                      ]} 
+                    />
+                  </View>
+                </TouchableOpacity>
 
-          {/* Time Display */}
-          <View style={styles.timeContainer}>
-            <Text style={styles.timeText}>{formatTime(currentPosition)}</Text>
-            <Text style={styles.timeText}>{formatTime(duration)}</Text>
-          </View>
+                {/* Time Display */}
+                <View style={styles.timeContainer}>
+                  <Text style={styles.timeText}>{formatTime(currentPosition)}</Text>
+                  <Text style={styles.timeText}>{formatTime(duration)}</Text>
+                </View>
 
-           {/* Controls */}
-          <View style={styles.controlsRow}>
-           
-              <GlassButton
-             title="-10s"
-             icon={<Ionicons name='play-back' size={22} color="#fff" />}
-             onPress={() => handleSeek(Math.max(0, getProgress() - (10 / duration) * 100))}
-             variant="secondary"
-             style={styles.controlButton}
-               />
-           
-           
-              <GlassButton
-              onPress={handlePlayPause}
-              icon={<Ionicons name={isPlaying ? "pause" : "play"} size={22} color="#fff" />}
-              title={loading ? "..." : isPlaying ? "Pause" : "Play"}
-              variant="secondary"
-              style={styles.mainControlButton}
-               />
+                {/* Controls */}
+                <View style={styles.controlsRow}>
+                
+                <GlassButton
+                      title="-10s"
+                      icon={<Ionicons name="play-back" size={22} color="#fff" />}
+                      onPress={() => handleSeek(Math.max(0, getProgress() - (10 / duration) * 100))}
+                      variant="secondary"
+                      style={styles.controlButton}
+                      accessibilityLabel="Rewind ten seconds"
+                      accessibilityHint="Moves the track backward by ten seconds"
+                    />
 
-            <GlassButton
-              title="+10s"
-              icon={<Ionicons name='play-forward' size={24}  color="#fff" />}
-              onPress={() => handleSeek(Math.min(100, getProgress() + (10 / duration) * 100))}
-              variant="secondary"
-              style={styles.controlButton}
-            />
-          </View>
+                    <GlassButton
+                      onPress={handlePlayPause}
+                      icon={<Ionicons name={isPlaying ? "pause" : "play"} size={22} color="#fff" />}
+                      title={loading ? "..." : isPlaying ? "Pause" : "Play"}
+                      variant="secondary"
+                      disabled={getProgress() >= 100}
+                      style={styles.mainControlButton}
+                      accessibilityLabel={isPlaying ? "Pause playback" : "Play track"}
+                      accessibilityHint={isPlaying ? "Pauses the current track" : "Starts playing the current track"}
+                    />
 
-          {/* {error && (
-            <Text style={styles.errorText}>{error}</Text>
-          )} */}
-        </GlassCard>
-          {/* Challenge Progress */}
-          <GlassCard style={styles.challengeCard}>
-            <Text style={styles.challengeLabel}>Challenge Status</Text>
-            <View style={styles.challengeInfo}>
-              <Text style={[
-                styles.challengeStatus,
-                { color: currentTrack.completed ? theme.colors.secondary : theme.colors.accent }
-              ]}>
-                {currentTrack.completed || currentPosition >99 ? '🏆 Completed' : '🎧 In Progress'}
-              </Text>
-              <Text style={styles.challengeProgress}>
-                {Math.round(getProgress())}% of challenge complete
+                    <GlassButton
+                      title="+10s"
+                      icon={<Ionicons name="play-forward" size={24} color="#fff" />}
+                      onPress={() => handleSeek(Math.min(100, getProgress() + (10 / duration) * 100))}
+                      variant="secondary"
+                      style={styles.controlButton}
+                      accessibilityLabel="Forward ten seconds"
+                      accessibilityHint="Skips ahead in the track by ten seconds"
+                    />
 
-              </Text>
-            </View>
-          </GlassCard>
-      </View>
-    </SafeAreaView>
+                </View>
+
+                {error && (
+                  <Text style={styles.errorText}>Looks Like some issues with your internet. Please try again Later</Text>
+                )}
+           </GlassCard>
+                {/* Challenge Progress */}
+            <GlassCard style={styles.challengeCard}>
+               <Text style={styles.challengeLabel}>Challenge Status</Text>
+               <View style={styles.challengeInfo}>
+                  <Text style={[
+                      styles.challengeStatus,
+                      { color: currentTrack.completed ? theme.colors.secondary : theme.colors.accent }
+                    ]}>
+                      {currentTrack.completed || getProgress()>98  ? '🏆 Completed' : '🎧 In Progress'}
+                      {/* {currentTrack.completed &&
+                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                        <GlassButton title="Celebrate!" onPress={handleCelebrate} />
+                        <ConfettiCannon
+                          count={150}
+                          origin={{ x: windowWidth -50, y: 0 }}
+                          autoStart={false}
+                          fadeOut={true}
+                          ref={confettiRef}
+                        />
+              </View>
+                      } */}
+                    </Text>
+                    <Text style={styles.challengeProgress}>
+                      {Math.round(getProgress())}% of challenge complete
+
+                    </Text>
+               </View>
+           </GlassCard>
+      </View> 
+  </ScrollView>  
+</SafeAreaView>
   );
 }
 const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
@@ -262,6 +234,9 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
     flex: 1,
     padding: theme.spacing.lg,
     justifyContent: 'space-between',
+  },
+  scroll: {
+    flex: 1,
   },
   noTrackCard: {
     margin: theme.spacing.xl,
@@ -385,7 +360,8 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
   },
   errorText: {
     color: '#FF6B6B',
-    fontSize: theme.fonts.sizes.sm,
+    fontSize: theme.fonts.sizes.md,
+    fontWeight: 'bold',
     textAlign: 'center',
     marginTop: theme.spacing.md,
   },

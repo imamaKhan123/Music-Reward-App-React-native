@@ -1,4 +1,5 @@
 // Audio service - TrackPlayer setup and configuration
+import { Alert } from 'react-native';
 import TrackPlayer, { Capability, AppKilledPlaybackBehavior } from 'react-native-track-player';
 
 // TrackPlayer service setup - call this in your App.tsx or _layout.tsx
@@ -143,7 +144,7 @@ export const getTrackDuration = async (): Promise<number> => {
 // Handle playback errors
 export const handlePlaybackError = (error: any) => {
   console.error('Playback error:', error);
-  
+   
   // You can add error reporting here
   // Example: report to crash analytics
   // crashlytics().recordError(error);

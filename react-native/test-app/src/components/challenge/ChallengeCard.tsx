@@ -5,6 +5,7 @@ import { GlassCard } from '../ui/GlassCard';
 import { THEME } from '../../constants/theme';
 import type { MusicChallenge } from '../../types';
 import { GlassButton } from '../ui/GlassButton';
+import { useThemeStore } from '../../stores/themeStore';
 
 interface ChallengeCardProps {
   challenge: MusicChallenge;
@@ -23,8 +24,8 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
   isPlaying = false,
   loading = false,
 }) => {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const mode = useThemeStore((s) => s.mode);
+  const theme = mode === 'dark' ? THEME.dark : THEME.light;
 
   const formatDuration = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
@@ -77,9 +78,9 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
             </View>
           </View>
     
-          <Text style={styles.description} numberOfLines={2}>
+          {/* <Text style={styles.description} numberOfLines={2}>
             {challenge.description}
-          </Text>
+          </Text> */}
     
           <View style={styles.infoRow}>
             <View style={styles.infoItem}>

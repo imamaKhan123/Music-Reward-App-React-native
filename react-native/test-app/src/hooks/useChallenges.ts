@@ -1,74 +1,131 @@
-// hooks/useChallenges.ts
-import { useMusicStore } from '../stores/musicStore';
-import { usePointsCounter } from './usePointsCounter';
+// // hooks/useChallenges.ts
+// import { useMusicStore } from '../stores/musicStore';
+// import { useUserStore } from '../stores/userStore';
+// import { SAMPLE_CHALLENGES } from '../constants/sampleChallenges';
+// import TrackPlayer from 'react-native-track-player';
+// import { useToast } from './useToast';
+// import { useState } from 'react';
+// import { usePointsCounter } from './usePointsCounter';
+// export const useChallenges = () => {
+//   const { challenges, markChallengeComplete,loadChallenges,setSelectedChallenge } = useMusicStore();
+//   const { completeChallenge, completedChallenges,resetProgress } = useUserStore();
+//   const { setCurrentTrack, setIsPlaying, setCurrentPosition } = useMusicStore.getState();
+//   const pointsCounter = usePointsCounter();
+//   const toast = useToast();
+//   const [loading, setLoading] = useState(false);
+//   const [error, setError] = useState<string | null>(null);
+  
+  
+//   const markComplete = async(challengeId: string, points: number) => {
+//     const challenge = SAMPLE_CHALLENGES.find(c => c.id === challengeId);
+//     console.log("here")
+//     try{
+//       if (!completedChallenges.includes(challengeId)) {
+//       await  markChallengeComplete(challengeId);
+//        await completeChallenge(challengeId);
+//         //addPoints(points);
+//         if (!challenge) {
+//           console.warn(`⚠️ Challenge not found: ${challengeId}`);
+//           return;
+//         }
+//         const setPoints = useUserStore.getState().setPoints;
+//         setPoints(challenge.points);
+//       }
+//     }
+//     catch(error){
+//       setError("Error occured while completing challenge");
+//       toast.error("Error occured while completing challenge");
+//     }
+//     finally{
+//       setLoading(false)
+//     }
+   
+//   };
 
+// // 🔹 Reset all challenges to initial state
+// const resetChallenges = async () => {
+//   try {
+//     // Stop playback
+//     await TrackPlayer.stop();
+//     await TrackPlayer.reset(); // clears the queue
+
+//     // Reset state in stores
+//     loadChallenges();          // reset challenges in store
+//     setSelectedChallenge(null); // clear currently selected track
+//     resetProgress(); 
+//     setCurrentTrack(null);
+//     setIsPlaying(false);
+//     setCurrentPosition(0);
+//     //resetPoints();
+//     pointsCounter.resetProgress();
+
+//   } catch (err) {
+//     console.error('Failed to reset TrackPlayer:', err);
+//   }
+// };
+
+
+  
+
+//   return { challenges ,resetChallenges,loading,error};
+// };
+import { useMusicStore } from '../stores/musicStore';
 import { useUserStore } from '../stores/userStore';
 import { SAMPLE_CHALLENGES } from '../constants/sampleChallenges';
 import TrackPlayer from 'react-native-track-player';
+import { useToast } from './useToast';
+import { useState } from 'react';
+import { usePointsCounter } from './usePointsCounter';
+
 export const useChallenges = () => {
-  const { challenges, updateProgress, markChallengeComplete,loadChallenges,setSelectedChallenge } = useMusicStore();
-  const { addPoints, completeChallenge, completedChallenges,resetProgress } = useUserStore();
-  const { setCurrentTrack, setIsPlaying, setCurrentPosition } = useMusicStore.getState();
+  // From music store
+  const {
+    challenges,
+    loadChallenges,
+    setSelectedChallenge,
+    setCurrentTrack,
+    setIsPlaying,
+    setCurrentPosition,
+  } = useMusicStore();
+
+  // From user store
+  const {
+    resetProgress,
+  } = useUserStore();
+
+  const toast = useToast();
   const pointsCounter = usePointsCounter();
-  const complete = (challengeId: string, points: number) => {
-    const challenge = SAMPLE_CHALLENGES.find(c => c.id === challengeId);
 
-    if (!completedChallenges.includes(challengeId)) {
-      markChallengeComplete(challengeId);
-      completeChallenge(challengeId);
-      //addPoints(points);
-      if (!challenge) {
-        console.warn(`⚠️ Challenge not found: ${challengeId}`);
-        return;
-      }
-      const setPoints = useUserStore.getState().setPoints;
-      setPoints(challenge.points);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+
+
+  // 🔹 Reset all challenges to their initial state
+  const resetChallenges = async () => {
+    try {
+      await TrackPlayer.stop();
+      await TrackPlayer.reset();
+
+      loadChallenges(); // reset challenge list
+      setSelectedChallenge(null);
+      resetProgress(); // reset user progress
+      setCurrentTrack(null);
+      setIsPlaying(false);
+      setCurrentPosition(0);
+      pointsCounter.resetProgress();
+
+      toast.info('All challenges have been reset.');
+    } catch (err) {
+      console.error('Failed to reset challenges:', err);
+      toast.error('Failed to reset challenges');
     }
   };
 
- 
-  const setProgress = (challengeId: string, progress: number) => {
-    // 1️⃣ Update challenge progress in Zustand
-    updateProgress(challengeId, progress);
-  
-    // 2️⃣ Always read fresh data directly from the store (not stale hook variable)
-    const freshChallenge = useMusicStore
-      .getState()
-      .challenges.find((c) => c.id === challengeId);
-  
-    // 3️⃣ Check and mark complete if threshold reached
-    if (freshChallenge && progress >= 99 && !freshChallenge.completed) {
-      console.log(`✅ Marking complete: ${freshChallenge.title}`);
-      complete(challengeId, freshChallenge.points);
-     
-    }
+  return {
+    challenges,
+    resetChallenges,
+    loading,
+    error,
   };
-
-  
-
-// 🔹 Reset all challenges to initial state
-const resetChallenges = async () => {
-  try {
-    // Stop playback
-    await TrackPlayer.stop();
-    await TrackPlayer.reset(); // clears the queue
-
-    // Reset state in stores
-    loadChallenges();          // reset challenges in store
-    setSelectedChallenge(null); // clear currently selected track
-    resetProgress(); 
-    setCurrentTrack(null);
-    setIsPlaying(false);
-    setCurrentPosition(0);
-    pointsCounter.resetProgress();
-
-  } catch (err) {
-    console.error('Failed to reset TrackPlayer:', err);
-  }
-};
-
-
-  
-
-  return { challenges, complete, setProgress ,resetChallenges};
 };

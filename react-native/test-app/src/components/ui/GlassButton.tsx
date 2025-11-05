@@ -11,6 +11,7 @@ import {
   useColorScheme
 } from 'react-native';
 import { GlassCard } from './GlassCard';
+import { haptics } from '../../misc/haptics';
 import { THEME } from '../../constants/theme';
 interface GlassButtonProps {
     title: string;
@@ -21,6 +22,9 @@ interface GlassButtonProps {
     style?: ViewStyle;
     textStyle?: TextStyle;
     variant?: 'primary' | 'secondary';
+    accessibilityLabel?:string;// Custom description for screen readers
+    accessibilityHint?:string; // Optional extra info
+  
   }
   
   export const GlassButton: React.FC<GlassButtonProps> = ({
@@ -32,6 +36,8 @@ interface GlassButtonProps {
     style,
     textStyle,
     variant = 'primary',
+    accessibilityLabel,
+    accessibilityHint,
   }) => {
     const colorScheme = useColorScheme();
     const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
@@ -46,11 +52,16 @@ interface GlassButtonProps {
         style={StyleSheet.flatten([styles.button, style])}
       >
         <TouchableOpacity
-          onPress={onPress}
+         onPress={() => {haptics.medium(); onPress();}}
           disabled={disabled || loading}
           style={styles.buttonContent}
           activeOpacity={0.7}
+          accessible={true}                  // Enables accessibility for this element
+          accessibilityRole="button"         // Identifies it as a button
+          accessibilityLabel={accessibilityLabel ||title } // Custom description for screen readers
+          accessibilityHint={accessibilityHint ||"Triggers an action when pressed"} // Optional extra info
         >
+         
           {loading ? (
             <ActivityIndicator color={theme.colors.text.primary} size="small" />
           ) : (

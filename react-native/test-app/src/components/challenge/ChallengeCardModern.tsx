@@ -6,9 +6,7 @@ import { THEME } from '../../constants/theme';
 import type { MusicChallenge } from '../../types';
 import { albumBase64 } from '../../../assets/images/image';
 import { useMusicStore } from '../../stores/musicStore';
-import { useMusicPlayer } from '../../hooks/useMusicPlayer';
 import { useUserStore } from '../../stores/userStore';
-import { useChallenges } from '../../hooks/useChallenges';
 
 interface ChallengeCardModrenProps {
   challenge: MusicChallenge;
@@ -32,67 +30,6 @@ export const ChallengeCardModern: React.FC< ChallengeCardModrenProps> = ({
     const remainingSeconds = seconds % 60;
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
-  const { 
-    currentTrack,  
-    currentPosition, 
-    duration, 
-    loading,
-    error ,
-    
-  } = useMusicPlayer();
-const { setProgress } = useChallenges();
-const lastWrittenProgressRef = useRef<Record<string, number>>({}); // { [challengeId]: lastWrittenPercent }
-const [localProgress, setLocalProgress] = React.useState(0);
-const getProgress = (): number => {
-  return localProgress;
-};
-
-const addPoints = useUserStore((state) => state.addPoints); 
-const challenges = useMusicStore.getState().challenges;
- // --- Track progress synchronization ---
-useEffect(() => {
-  if (!currentTrack || !duration || duration === 0) return;
-
-  const progressPercent = Math.round((currentPosition / duration) * 100);
-  if (!Number.isFinite(progressPercent)) return;
-
-  const challengeId = currentTrack.id;
-  const storedChallenge = challenges.find(c => c.id === challengeId);
-  const storedProgress = storedChallenge ? Math.round(storedChallenge.progress) : 0;
-
-  const threshold = 3;
-  const lastWritten = lastWrittenProgressRef.current[challengeId] ?? storedProgress;
-
-  // only update if change >= threshold
-  if (Math.abs(progressPercent - lastWritten) < threshold) return;
-
-  lastWrittenProgressRef.current[challengeId] = progressPercent;
-  setProgress(challengeId, progressPercent);
-}, [currentPosition, duration, currentTrack, setProgress]);
-
-// --- Handle point calculation ---
-useEffect(() => {
-  if (!isPlaying || !currentTrack || !duration || duration === 0) return;
-
-  const progressPercent = Math.round((currentPosition / duration) * 100);
-  const totalPoints = currentTrack.points;
-  const challengeId = currentTrack.id;
-
-  const storedChallenge = challenges.find(c => c.id === challengeId);
-  const storedProgress = storedChallenge ? Math.round(storedChallenge.progress) : 0;
-
-  // Give points only when progress increases
-  if (progressPercent > storedProgress) {
-    const earnedPoints = Math.round((totalPoints * progressPercent) / 100);
-    const previouslyEarned = Math.round((totalPoints * storedProgress) / 100);
-    const delta = earnedPoints - previouslyEarned;
-
-    if (delta > 3) {
-      console.log(delta)
-      addPoints(delta);
-    }
-  }
-}, [currentPosition, duration, currentTrack, isPlaying]);
 
 
 
@@ -153,7 +90,7 @@ useEffect(() => {
               <View
                 style={[
                   styles.progressFill,
-                  { width: `${getProgress()}%` },
+                  { width: `${challenge.progress}%` },
                 ]}
               />
             </View>

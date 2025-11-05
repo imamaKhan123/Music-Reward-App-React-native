@@ -2,6 +2,7 @@
 // This file handles background playback events
 import TrackPlayer, { Event } from 'react-native-track-player';
 import { useMusicStore } from '../stores/musicStore';
+import { Alert } from 'react-native';
 
 export default async function playbackService() {
   // This service needs to be registered in order for the TrackPlayer to work
@@ -46,6 +47,8 @@ export default async function playbackService() {
   // Handle playback errors
   TrackPlayer.addEventListener(Event.PlaybackError, (event) => {
     console.error('Playback error:', event);
+    Alert.alert('Playback error: Please Check your internet connection Try again Later');
+
   });
 }
 

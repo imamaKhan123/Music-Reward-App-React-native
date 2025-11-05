@@ -84,7 +84,7 @@ export const THEME = {
       },
     },
   },
-  dark: {
+dark  : {
     colors: {
       primary: '#7553DB',
       secondary: '#34CB76',

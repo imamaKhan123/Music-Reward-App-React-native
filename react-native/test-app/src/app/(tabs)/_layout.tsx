@@ -3,11 +3,12 @@ import { Tabs } from 'expo-router';
 import { Text,useColorScheme } from 'react-native';
 import { THEME } from '../../constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import { useThemeStore } from '../../stores/themeStore';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
- //const theme = THEME.dark ;
+  const mode = useThemeStore((s) => s.mode);
+  const theme = mode === 'dark' ? THEME.dark : THEME.light;
+
   
   return (
     <Tabs

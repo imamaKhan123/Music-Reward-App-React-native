@@ -10,6 +10,9 @@ import type { MusicChallenge } from '../../types';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SingleChallengeCard from '../../components/ui/SingleChallengeCard';
+import Toast from 'react-native-toast-message';
+import { useThemeStore } from '../../stores/themeStore';
+import { useToast } from '../../hooks/useToast';
 const VIEW_MODE_KEY = 'viewModePreference';
 
 export default function HomeScreen() {
@@ -21,9 +24,10 @@ export default function HomeScreen() {
   const setSelectedChallenge = useMusicStore(state => state.setSelectedChallenge);
 
  
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const mode = useThemeStore((s) => s.mode);
+  const theme = mode === 'dark' ? THEME.dark : THEME.light;
   const styles = getStyles(theme);
+  const toast = useToast();
   // 🔹 Load last saved view preference
   useEffect(() => {
     (async () => {
@@ -56,60 +60,34 @@ export default function HomeScreen() {
 
   const handlePlay = async (challenge: MusicChallenge) => {
     try {
-      console.log((currentTrack?.id ?? "no-currentTrack") + " and " + challenge.id);
 
       setLoadingTrackId(challenge.id);
     
        // no track selected yet
       if(currentTrack === null){
-        setCurrentTrack(challenge)
         play(challenge)
         router.push('/(modals)/player');
         return;
       }
         //same track do nothing
-        else if (currentTrack?.id === challenge.id ) {
+     if (currentTrack?.id === challenge.id ) {
           if(!isPlaying){
             resume();
           }
         router.push('/(modals)/player');
         return;
       }
-      
-      // select different track
-      else if(currentTrack?.id !== challenge.id) {
-       if(isPlaying){
-        pause();
-       }
-        
-        //check for different tracks
-        if(currentTrack?.id !== challenge.id ){
-          const savedChallenge = useMusicStore.getState().challenges.find(c => c.id === challenge.id);
-          const savedProgress = savedChallenge?.progress ?? 0;
-          const savedPosition = (savedProgress / 100) * challenge.duration;
-      
-          // check for progress
-          if (savedPosition > 0) {
-            setCurrentTrack(challenge);
-            seekTo(savedPosition);
-            setCurrentPosition(savedPosition);
-          //  console.log("Resuming new track from stored progress:", savedPosition);
-          //  resume();
-            router.push('/(modals)/player');
-            return;
-          }
-          //new different track case
-          else{
-            setCurrentTrack(challenge);
-            console.log("New"+savedPosition);
-            play(challenge);
-           router.push('/(modals)/player');
-          }
-        }
-       
+      else
+      {
+
+        await play(challenge);
+        router.push('/(modals)/player');
       }
+      
     } catch (error) {
       console.error('Failed to play challenge:', error);
+      toast.error('Failed to play challenge:');
+
     } finally{
       setLoadingTrackId(null);
     }
@@ -200,7 +178,7 @@ const renderChallenge = ({ item }: { item: MusicChallenge }) => (
             style={[styles.toggleButton, viewMode === 'list' && styles.activeButton]}
             onPress={() => handleToggleView('list')}
           >
-            <Ionicons name="list" size={20} color="#fff" />
+            <Ionicons name="list" size={20} color={theme.colors.primary} />
             <Text style={styles.toggleText}>List View</Text>
           </TouchableOpacity>
 
@@ -208,7 +186,7 @@ const renderChallenge = ({ item }: { item: MusicChallenge }) => (
             style={[styles.toggleButton, viewMode === 'card' && styles.activeButton]}
             onPress={() => handleToggleView('card')}
           >
-            <Ionicons name="albums" size={20} color="#fff" />
+            <Ionicons name="albums" size={20} color={theme.colors.primary} />
             <Text style={styles.toggleText}>Card View</Text>
           </TouchableOpacity>
         </View>
@@ -230,7 +208,8 @@ const renderChallenge = ({ item }: { item: MusicChallenge }) => (
             />
           )}
   
-
+  <Toast />
+   
     </View>
   );
 }
@@ -279,7 +258,7 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
     fontSize: 14,
   },
   activeButton: {
-    backgroundColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: theme.colors.accent,// 'rgba(255,255,255,0.3)',
     color: theme.colors.text.tertiary
   },
 });

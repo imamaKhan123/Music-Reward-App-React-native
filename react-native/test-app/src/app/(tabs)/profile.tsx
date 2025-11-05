@@ -9,17 +9,22 @@ import { useChallenges } from '../../hooks/useChallenges';
 import AchievementsCard from '../../components/ui/AchievementsCard';
 import ChallengeProgressCard from '../../components/ui/ChallengeProgressCard';
 import { GlassButton } from '../../components/ui/GlassButton';
+import { useThemeStore } from '../../stores/themeStore';
+import { useToast } from '../../hooks/useToast';
 
 export default function ProfileScreen() {
   const challenges = useMusicStore(selectChallenges);
-  const totalPoints = useUserStore(selectTotalPoints);
+  const totalPoints =  useUserStore(selectTotalPoints);
   const completedChallenges = useUserStore(selectCompletedChallenges);
   const { resetChallenges } = useChallenges();
   const totalChallenges = challenges.length;
   const completionRate = totalChallenges > 0 ? (completedChallenges.length / totalChallenges) * 100 : 0;
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+
+  const mode = useThemeStore((s) => s.mode);
+  const theme = mode === 'dark' ? THEME.dark : THEME.light;
   const styles = getStyles(theme);
+
+  const { success } = useToast();
   const handleReset=()=>{
     
       Alert.alert(
@@ -27,14 +32,19 @@ export default function ProfileScreen() {
         'Are you sure you want to reset all challenges?',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Yes', onPress: () => resetChallenges() },
+          { text: 'Yes', onPress: ()=> {resetChallenges();success("Challenge Reset")} },
         ]
       );
+  };
+  const toggleMode = () => {
+    useThemeStore.getState().toggleMode(); // call the function
+    const newMode = useThemeStore.getState().mode; // get updated mode
+    success("Theme changed to: " + newMode);
   };
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.header}>Your Progress</Text>
-
+   
       {/* Stats Overview */}
       <GlassCard style={styles.statsCard}>
         <View style={styles.statsGrid}>
@@ -65,13 +75,25 @@ export default function ProfileScreen() {
        completedChallenges={completedChallenges}
        completionRate={completionRate}
         />
+        
+        <GlassButton
+          title="Toggle Theme"
+          variant="primary"
+          style={styles.btn}
+          onPress={toggleMode}
+          accessibilityLabel="Toggle app theme"
+          accessibilityHint="Switches between light and dark mode"
+        />
+
       <GlassButton
         title="Reset Challenges"
         variant="secondary"
         onPress={handleReset}
+        accessibilityLabel="Reset all challenges"
+        accessibilityHint="Resets your challenge progress and clears all completed challenges"
       />
     </ScrollView>
-    
+
   );
 }
 
@@ -108,5 +130,8 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
   statLabel: {
     fontSize: theme.fonts.sizes.sm,
     color: theme.colors.text.unique,
+  },
+  btn: {
+    marginBottom: theme.spacing.sm,
   },
 });

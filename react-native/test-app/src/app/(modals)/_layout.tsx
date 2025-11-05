@@ -2,10 +2,11 @@
 import { Stack } from 'expo-router';
 import { THEME } from '../../constants/theme';
 import { useColorScheme } from 'react-native';
+import { useThemeStore } from '../../stores/themeStore';
 
 export default function ModalLayout() {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const mode = useThemeStore((s) => s.mode);
+  const theme = mode === 'dark' ? THEME.dark : THEME.light;
 
   return (
     <Stack
