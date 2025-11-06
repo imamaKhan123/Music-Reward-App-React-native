@@ -11,42 +11,41 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SingleChallengeCard from '../../components/ui/SingleChallengeCard';
 import Toast from 'react-native-toast-message';
-import { useThemeStore } from '../../stores/themeStore';
 import { useToast } from '../../hooks/useToast';
+import { useTheme } from '../../hooks/useTheme';
+import { useViewMode } from '../../hooks/useViewMode';
 const VIEW_MODE_KEY = 'viewModePreference';
 
 export default function HomeScreen() {
-  const [viewMode, setViewMode] = useState<'list' | 'card'>('list');
+//  const [viewMode, setViewMode] = useState<'list' | 'card'>('list');
   const [loadingTrackId, setLoadingTrackId] = useState<string | null>(null);
   const challenges = useMusicStore(selectChallenges);
   const { currentTrack, setCurrentTrack, isPlaying,setCurrentPosition } = useMusicStore();
   const { pause,play,resume,seekTo } = useMusicPlayer();
   const setSelectedChallenge = useMusicStore(state => state.setSelectedChallenge);
-
- 
-  const mode = useThemeStore((s) => s.mode);
-  const theme = mode === 'dark' ? THEME.dark : THEME.light;
+  const { theme } = useTheme();
   const styles = getStyles(theme);
   const toast = useToast();
-  // 🔹 Load last saved view preference
-  useEffect(() => {
-    (async () => {
-      try {
-        const savedMode = await AsyncStorage.getItem(VIEW_MODE_KEY);
-        if (savedMode === 'card' || savedMode === 'list') {
-          setViewMode(savedMode);
-        }
-      } catch (err) {
-        console.warn('Failed to load view preference:', err);
-      }
-    })();
-  }, []);
+    const { viewMode, setViewMode,toggleViewMode } = useViewMode();
+
+  // // 🔹 Load last saved view preference
+  // useEffect(() => {
+  //   (async () => {
+  //     try {
+  //       const savedMode = await AsyncStorage.getItem(VIEW_MODE_KEY);
+  //       if (savedMode === 'card' || savedMode === 'list') {
+  //         setViewMode(savedMode);
+  //       }
+  //     } catch (err) {
+  //       console.warn('Failed to load view preference:', err);
+  //     }
+  //   })();
+  // }, []);
 
   // 🔹 Save view mode on change
   const handleToggleView = async (mode: 'list' | 'card') => {
     try {
       setViewMode(mode);
-      await AsyncStorage.setItem(VIEW_MODE_KEY, mode);
     } catch (err) {
       console.warn('Failed to save view preference:', err);
     }
@@ -58,7 +57,7 @@ export default function HomeScreen() {
       router.push('/(modals)/challengeDetail');
   };
 
-  const handlePlay = async (challenge: MusicChallenge) => {
+  const handlePlayListMode = async (challenge: MusicChallenge) => {
     try {
 
       setLoadingTrackId(challenge.id);
@@ -92,7 +91,7 @@ export default function HomeScreen() {
       setLoadingTrackId(null);
     }
   };
-  const handlePlay2 = async (challenge: MusicChallenge) => {
+  const handlePlayCardMode = async (challenge: MusicChallenge) => {
     try {
       console.log((currentTrack?.id ?? "no-currentTrack") + " and " + challenge.id);
       setLoadingTrackId(challenge.id);
@@ -157,7 +156,7 @@ const renderChallenge = ({ item }: { item: MusicChallenge }) => (
    
       <ChallengeCard
         challenge={item}
-        onPlay={handlePlay}
+        onPlay={handlePlayListMode}
         onShowDetails={handleShowChallengeDetail}
         isCurrentTrack={currentTrack?.id === item.id}
         isPlaying={isPlaying}
@@ -204,7 +203,7 @@ const renderChallenge = ({ item }: { item: MusicChallenge }) => (
               challenges={challenges}
               currentTrack={currentTrack}
               isPlaying={isPlaying}
-              onPlay={handlePlay2}
+              onPlay={handlePlayCardMode}
             />
           )}
   

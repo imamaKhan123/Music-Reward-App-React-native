@@ -1,13 +1,13 @@
 // React imports
-import React, { useEffect, useState } from 'react'; 
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, ViewStyle } from 'react-native';
 
 import { usePointsCounter } from '../../hooks/usePointsCounter';
 import { useMusicStore, selectCurrentTrack } from '../../stores/musicStore';
 import { THEME } from '../../constants/theme';
 
 // Reanimated imports for animations
-import Animated, { 
+import Animated, {
   runOnJS, // To call React state setters from the Reanimated worklet
   useAnimatedReaction, // Reacts to shared values changes
   useAnimatedStyle, // Converts shared values into animated styles
@@ -15,8 +15,8 @@ import Animated, {
   withSequence, // Runs animations in sequence
   withTiming, // Smooth timing animation
 } from 'react-native-reanimated';
-
-import { useThemeStore } from '../../stores/themeStore';
+import { useTheme } from '../../hooks/useTheme';
+import { Ionicons } from '@expo/vector-icons';
 
 // Props type definition for the PointsCounter component
 interface PointsCounterProps {
@@ -25,18 +25,16 @@ interface PointsCounterProps {
 }
 
 // Main PointsCounter component
-export const PointsCounter: React.FC<PointsCounterProps> = ({ containerStyle: style, label = 'Challenge Points' }) => {
-  
+export const PointsCard: React.FC<PointsCounterProps> = ({ containerStyle: style, label = 'Challenge Points' }) => {
+
   // Get the points earned from the points counter hook
   const { pointsEarned } = usePointsCounter();
-  
+
   // Get the currently active track from music store
   const currentTrack = useMusicStore(selectCurrentTrack);
-  
+
   // Get the current theme mode (dark/light) from theme store
-  const mode = useThemeStore((s) => s.mode);
-  const theme = mode === 'dark' ? THEME.dark : THEME.light;
-  
+  const { theme } = useTheme();
   // Generate styles based on current theme
   const styles = getStyles(theme);
 
@@ -79,6 +77,7 @@ export const PointsCounter: React.FC<PointsCounterProps> = ({ containerStyle: st
     <View style={StyleSheet.flatten([styles.wrapper, style])}>
       {/* Animated text showing current points */}
       <Animated.Text style={[styles.points, { color: theme.colors.accent }, animatedTextStyle]}>
+        {/* <Ionicons name="cash-outline" size={32} color="#FFD700" /> */}
         {earned} / {currentTrack?.points ?? 0} {/* Show current points / total track points */}
       </Animated.Text>
     </View>
@@ -99,4 +98,4 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
       fontSize: theme.fonts.sizes.xl,
       fontWeight: '700', // Bold numeric points
     },
-});
+  });

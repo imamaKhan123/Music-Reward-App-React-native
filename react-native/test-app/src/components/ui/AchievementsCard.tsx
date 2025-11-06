@@ -1,6 +1,7 @@
 import React from "react";
-import { View, Text, StyleSheet, ViewStyle, TextStyle, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, ViewStyle } from "react-native";
 import {GlassCard }from "./GlassCard"; // adjust the import path
+import { useTheme } from '../../hooks/useTheme';
 import { THEME } from "../../constants/theme";
 
 interface AchievementsCardProps {
@@ -16,9 +17,8 @@ const AchievementsCard: React.FC<AchievementsCardProps> = ({
   completionRate,
   style,
 }) => {
-    const colorScheme = useColorScheme();
-    const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
-    const styles = getStyles(theme);
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
   const achievements = [
     {
         condition: totalPoints >= 20,

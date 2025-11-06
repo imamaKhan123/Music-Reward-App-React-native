@@ -1,8 +1,11 @@
 import React from "react";
-import { View, Text, StyleSheet, useColorScheme } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import {GlassCard} from "./GlassCard"; // adjust import path
 import { useChallenges } from "../../hooks/useChallenges"; // your hook
 import { THEME } from "../../constants/theme";
+import { useTheme } from "../../hooks/useTheme";
+import { Ionicons } from "@expo/vector-icons";
+import { PointsCard } from "./PointsCard";
 
 interface ChallengeProgressCardProps {
   style?: object;
@@ -12,10 +15,8 @@ interface ChallengeProgressCardProps {
 const ChallengeProgressCard: React.FC<ChallengeProgressCardProps> = ({ style ,completedChallenge}) => {
   const { challenges } = useChallenges();
   const completedChallenges = completedChallenge;
-
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
-  const styles = getStyles(theme);
+  const { theme } = useTheme();
+   const styles = getStyles(theme);
   return (
     <GlassCard style={styles.card}>
       <Text style={styles.sectionTitle}>Challenge Progress</Text>
@@ -46,7 +47,9 @@ const ChallengeProgressCard: React.FC<ChallengeProgressCardProps> = ({ style ,co
             </View>
 
             <Text style={styles.progressText}>
-              {Math.round(challenge.progress)}% • {challenge.points} points
+
+              {Math.round(challenge.progress)}% • {challenge.points} points 
+            
             </Text>
           </View>
         );

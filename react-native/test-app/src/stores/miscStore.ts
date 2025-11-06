@@ -1,25 +1,37 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+type ViewMode = 'list' | 'card';
 
-interface MiscSore {
+interface MiscStore {
   confettiHapticsEnabled: boolean;
   soundEnabled: boolean;
   notificationsEnabled: boolean;
+  viewMode: ViewMode;
   setConfettiHapticsEnabled: (enabled: boolean) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
+  setViewMode: (mode: ViewMode) => void;
+  toggleViewMode: () => void;
 }
 
-export const useMiscSore = create<MiscSore>()(
+export const useMiscStore = create<MiscStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       confettiHapticsEnabled: true,
       soundEnabled: true,
       notificationsEnabled: true,
+      viewMode: 'list', // default view
       setConfettiHapticsEnabled: (enabled) => set({ confettiHapticsEnabled: enabled }),
       setSoundEnabled: (enabled) => set({ soundEnabled: enabled }),
       setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
+       // 🔹 Save view mode
+      setViewMode: (mode) => set({ viewMode: mode }),
+       // 🔹 Toggle between list and card
+      toggleViewMode: () => {
+        const current = get().viewMode;
+        set({ viewMode: current === 'list' ? 'card' : 'list' });
+      },
     }),
     {
       name: 'misc-settings', // AsyncStorage key

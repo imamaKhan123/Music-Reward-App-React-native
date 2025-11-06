@@ -7,12 +7,12 @@ import {
   ActivityIndicator,
   ViewStyle, 
   TextStyle,
-  StyleSheet, 
-  useColorScheme
+  StyleSheet
 } from 'react-native';
 import { GlassCard } from './GlassCard';
 import { haptics } from '../../misc/haptics';
 import { THEME } from '../../constants/theme';
+import { useTheme } from '../../hooks/useTheme';
 interface GlassButtonProps {
     title: string;
     icon?: React.ReactNode; 
@@ -39,9 +39,8 @@ interface GlassButtonProps {
     accessibilityLabel,
     accessibilityHint,
   }) => {
-    const colorScheme = useColorScheme();
-    const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
-    const styles = getStyles(theme);
+     const { theme } = useTheme();
+     const styles = getStyles(theme);
     const gradientColors = variant === 'primary' 
       ? theme.glass.gradientColors.primary
       : theme.glass.gradientColors.secondary;

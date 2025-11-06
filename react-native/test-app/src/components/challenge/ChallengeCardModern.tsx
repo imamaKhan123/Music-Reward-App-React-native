@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ImageBackground ,Image} from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ImageBackground, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { THEME } from '../../constants/theme';
@@ -17,7 +17,7 @@ interface ChallengeCardModrenProps {
   isPlaying?: boolean;
 }
 
-export const ChallengeCardModern: React.FC< ChallengeCardModrenProps> = ({
+export const ChallengeCardModern: React.FC<ChallengeCardModrenProps> = ({
   challenge,
   onPlay,
   onNext,
@@ -25,12 +25,11 @@ export const ChallengeCardModern: React.FC< ChallengeCardModrenProps> = ({
   isCurrentTrack = false,
   isPlaying = false,
 }) => {
-  const formatDuration = (seconds: number): string => {
+  const formatTime = useCallback((seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  };
-
+    const secs = Math.floor(seconds % 60);
+    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+  }, []);
 
 
   return (
@@ -42,15 +41,15 @@ export const ChallengeCardModern: React.FC< ChallengeCardModrenProps> = ({
         style={styles.overlay}
       >
         <View style={styles.card}>
-         
+
           <View style={styles.albumContainer}>
             <View style={styles.albumArtWrapper}>
-            <Image
+              <Image
                 style={styles.albumArt}
                 source={{ uri: albumBase64 }}
               />
-        </View>
-      </View>
+            </View>
+          </View>
 
 
           {/* Title */}
@@ -68,7 +67,7 @@ export const ChallengeCardModern: React.FC< ChallengeCardModrenProps> = ({
               style={styles.playButton}
             >
               <LinearGradient
-                colors={[THEME.light.colors.background,THEME.light.colors.background]}
+                colors={[THEME.light.colors.background, THEME.light.colors.background]}
                 style={styles.playButtonGradient}
               >
                 <Ionicons
@@ -94,9 +93,11 @@ export const ChallengeCardModern: React.FC< ChallengeCardModrenProps> = ({
                 ]}
               />
             </View>
-            <Text style={styles.duration}>
-              {formatDuration(challenge.duration)}
-            </Text>
+            {/* Time Display */}
+            <View style={styles.timeContainer}>
+              <Text style={styles.timeText}>{formatTime(challenge.progress)}</Text>
+              <Text style={styles.timeText}>{formatTime(challenge.duration)}</Text>
+            </View>
           </View>
         </View>
       </LinearGradient>
@@ -119,8 +120,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
   },
-
-albumContainer: {
+  timeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginBottom: THEME.light.spacing.sm,
+  },
+  timeText: {
+    fontSize: THEME.light.fonts.sizes.sm,
+    color: THEME.light.colors.text.extra,
+  },
+  albumContainer: {
     shadowColor: '#ff80df',
     shadowOpacity: 0.6,
     shadowRadius: 30,
@@ -136,7 +146,7 @@ albumContainer: {
     width: 180,
     height: 180,
     borderRadius: 100,
-    alignItems:'center',
+    alignItems: 'center',
   },
   title: {
     fontSize: 22,
@@ -183,7 +193,7 @@ albumContainer: {
   },
   progressFill: {
     height: '100%',
-backgroundColor:THEME.light.colors.text.extra,
+    backgroundColor: THEME.light.colors.text.extra,
     borderRadius: 10,
   },
   duration: {

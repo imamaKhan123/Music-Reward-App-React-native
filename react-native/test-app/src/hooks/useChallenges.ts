@@ -104,6 +104,7 @@ export const useChallenges = () => {
   // 🔹 Reset all challenges to their initial state
   const resetChallenges = async () => {
     try {
+      setLoading(true);
       await TrackPlayer.stop();
       await TrackPlayer.reset();
 
@@ -114,6 +115,7 @@ export const useChallenges = () => {
       setIsPlaying(false);
       setCurrentPosition(0);
       pointsCounter.resetProgress();
+      setLoading(false);
 
       toast.info('All challenges have been reset.');
     } catch (err) {

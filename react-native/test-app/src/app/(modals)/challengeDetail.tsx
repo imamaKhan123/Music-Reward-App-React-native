@@ -6,13 +6,11 @@ import { THEME } from '../../constants/theme';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeStore } from '../../stores/themeStore';
+import { useTheme } from '../../hooks/useTheme';
 
 export default function ChallengeDetail() {
     const selectedChallenge = useMusicStore(state => state.selectedChallenge);
-    const mode = useThemeStore((s) => s.mode);
-    const theme = mode === 'dark' ? THEME.dark : THEME.light;
-  
+  const { theme } = useTheme();
     const styles = getStyles(theme);
     const getDifficultyColor = (difficulty: string) => {
       switch (difficulty) {
@@ -50,7 +48,7 @@ export default function ChallengeDetail() {
           </View>
            <View style={styles.progressContainer}>
                 <LinearGradient
-                  colors={['#ff66b2', '#66b2ff']}
+                  colors={['rgba(135, 111, 213, 1)', '#FCBE25']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={[styles.progressFill, { width: `${selectedChallenge.progress}%` }]}
@@ -105,7 +103,7 @@ const getStyles = (theme: typeof THEME.light | typeof THEME.dark) =>
   progressContainer: {
     width: '100%',
     height: 10,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: theme.colors.border, 
     borderRadius: 10,
     overflow: 'hidden',
   },

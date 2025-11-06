@@ -65,7 +65,7 @@ export const THEME = {
         unique: '#F7E199',
         extra: '#F5F5F5',
       },
-      border: 'rgba(0,0,0,0.2)',
+      border: 'rgba(90, 65, 65, 0.2)',
     },
     fonts: {
       regular: 'System',
@@ -78,13 +78,14 @@ export const THEME = {
     glass: {
       blurIntensity: 20,
       gradientColors: {
-        primary: ['rgba(117, 83, 219, 0.3)', 'rgba(117, 83, 219, 0.1)'],
-        secondary: ['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)'],
-        card: ['rgba(255, 255, 255, 0.15)', 'rgba(255, 255, 255, 0.05)'],
+        primary: ['rgba(209, 204, 190, 0.26)', 'rgba(239, 235, 232, 0.37)'],
+        secondary: ['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)'], // subtle glass overlay
+        card: ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.05)'], // soft card glass effect
       },
+
     },
   },
-dark  : {
+  dark: {
     colors: {
       primary: '#7553DB',
       secondary: '#34CB76',
